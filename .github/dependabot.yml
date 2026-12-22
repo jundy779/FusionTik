@@ -1,3 +1,5 @@
+# Update versi rutin dimatikan (limit 0) supaya tidak ada branch baru tiap minggu.
+# Untuk menyalakan lagi, ganti angka 0 dengan jumlah PR maksimal, misalnya 5.
 version: 2
 
 updates:
@@ -9,8 +11,7 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Jakarta"
-    # Limit open PRs to avoid noise
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 0
     # Group minor and patch updates together
     groups:
       nextjs:
@@ -61,7 +62,7 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Jakarta"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
       - "github-actions"
@@ -78,7 +79,7 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Jakarta"
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
       - "docker"
