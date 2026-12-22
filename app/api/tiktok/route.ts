@@ -326,10 +326,6 @@ async function notifyProviderFailure(url: string, error: string): Promise<void> 
 // ============== Core TikTok Fetch ==============
 
 async function fetchTikTok(url: string): Promise<TikTokData> {
-  if (!tiktokRegex.test(url)) {
-    throw new Error("Invalid URL")
-  }
-
   try {
     return await fetchFromTikWM(url)
   } catch (primaryError) {
@@ -358,9 +354,17 @@ export async function POST(req: Request) {
     if (!body.url || typeof body.url !== "string") {
       return NextResponse.json({ error: "Invalid TikTok URL" }, { status: 400 })
     }
-    url = body.url
+    url = body.url.trim()
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 })
+  }
+
+  // Salah link bukan gangguan provider, jadi tidak perlu mengirim alert.
+  if (!tiktokRegex.test(url)) {
+    return NextResponse.json(
+      { error: "Link ini bukan link TikTok. Salin ulang link dari tombol Bagikan di TikTok." },
+      { status: 400 },
+    )
   }
 
   let result: TikTokData

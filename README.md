@@ -850,6 +850,11 @@ _🔒 Keamanan & Privasi_
 
 _📝 Changelog_
 
+### v2.6.1: Patch Keamanan
+- ✅ Next.js 15.5.31 (menutup celah keamanan kritis)
+- ✅ Waktu tunggu Redis maksimal 1 detik, lalu pindah ke rate limit in-memory
+- ✅ Link yang bukan TikTok tidak lagi mengirim alert
+
 ### v2.6.0: Perbaikan Fondasi
 - ✅ Provider cadangan opsional lewat instance cobalt (`COBALT_API_URL`)
 - ✅ CSP mengizinkan media dari `tikwm.com`

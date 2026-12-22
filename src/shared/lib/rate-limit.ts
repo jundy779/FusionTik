@@ -32,7 +32,7 @@ function getRedisClient(): Redis | null {
     process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
 
   if (!url || !token) return null
-  return new Redis({ url, token })
+  return new Redis({ url, token, retry: false })
 }
 
 const redis = getRedisClient()
@@ -50,6 +50,30 @@ if (redis) {
       prefix: config.prefix,
       analytics: true,
     })
+  }
+}
+
+/** Batas tunggu Redis, supaya request tidak ikut lambat saat Redis bermasalah. */
+const REDIS_TIMEOUT_MS = 1000
+/** Setelah gagal, Redis dilewati dulu selama ini sebelum dicoba lagi. */
+const REDIS_COOLDOWN_MS = 60_000
+
+let redisRetryAt = 0
+
+async function limitWithTimeout(limiter: Ratelimit, identifier: string) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await Promise.race([
+      limiter.limit(identifier),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`Redis timeout after ${REDIS_TIMEOUT_MS}ms`)),
+          REDIS_TIMEOUT_MS,
+        )
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
   }
 }
 
@@ -105,9 +129,9 @@ export async function enforceRateLimit(
   const limiter = upstashLimiters[bucket]
   let result: RateLimitResult
 
-  if (limiter) {
+  if (limiter && Date.now() >= redisRetryAt) {
     try {
-      const upstashResult = await limiter.limit(identifier)
+      const upstashResult = await limitWithTimeout(limiter, identifier)
       result = {
         success: upstashResult.success,
         limit: upstashResult.limit,
@@ -115,6 +139,7 @@ export async function enforceRateLimit(
         reset: upstashResult.reset,
       }
     } catch (err) {
+      redisRetryAt = Date.now() + REDIS_COOLDOWN_MS
       console.warn("Upstash Redis rate limit failed, falling back to in-memory rate limit:", err)
       result = memoryRateLimit(bucket, identifier)
     }
