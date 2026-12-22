@@ -850,6 +850,9 @@ _🔒 Keamanan & Privasi_
 
 _📝 Changelog_
 
+### v2.6.2: Driver MongoDB
+- ✅ Driver MongoDB 7.10.1 (menutup celah keamanan kritis)
+
 ### v2.6.1: Patch Keamanan
 - ✅ Next.js 15.5.31 (menutup celah keamanan kritis)
 - ✅ Waktu tunggu Redis maksimal 1 detik, lalu pindah ke rate limit in-memory
