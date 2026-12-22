@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { FeedbackForm } from "@/components/feedback-form"
 import { siteConfig } from "@/lib/site-config"
 
 export const metadata: Metadata = {
@@ -19,45 +20,12 @@ export default function FeedbackPage() {
         about your experience using our TikTok downloader.
       </p>
 
-      <form className="space-y-4">
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium">
-            Email (optional)
-          </label>
-          <input
-            id="email"
-            type="email"
-            placeholder="you@example.com"
-            className="mt-1 block w-full border border-border rounded-md px-3 py-2 bg-background"
-          />
-        </div>
-        <div>
-          <label htmlFor="message" className="block text-sm font-medium">
-            Message
-          </label>
-          <textarea
-            id="message"
-            rows={6}
-            placeholder="Describe your issue or suggestion..."
-            className="mt-1 block w-full border border-border rounded-md px-3 py-2 bg-background"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled
-          className="bg-gray-500 text-white px-4 py-2 rounded-md opacity-60 cursor-not-allowed"
-          title="Form submission is disabled in this demo"
-        >
-          Submit
-        </button>
-      </form>
+      <FeedbackForm />
 
       <p className="text-sm text-muted-foreground">
-        This form is non-functional in the demo. Return to{" "}
         <Link href="/" className="text-blue-500 hover:underline">
-          FusionTik
+          Back to FusionTik downloader
         </Link>
-        .
       </p>
     </div>
   )

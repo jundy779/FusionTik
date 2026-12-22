@@ -76,8 +76,8 @@ _🏗️ Architecture Overview_
 graph TD
     A["User Browser - Paste TikTok URL"] -->|Submit Form| B["Next.js Frontend - app/page.tsx"]
     B -->|POST /api/tiktok| C["API Route Handler - Validate URL"]
-    C -->|Try Provider 1| D["Zell API - apizell.web.id"]
-    C -->|Fallback| E["Sanka API - sankavollerei.com"]
+    C -->|Try Provider 1| D["TikWM API - tikwm.com"]
+    C -->|Fallback| E["Cobalt API - instance sendiri, opsional"]
     D -->|Success| F["Parse Response - video, audio, images"]
     E -->|Success| F
     D -->|Fail| E
@@ -146,8 +146,8 @@ graph TB
     end
 
     subgraph EXTERNAL["External Services"]
-        E1["Zell API - Provider 1"]
-        E2["Sanka API - Provider 2"]
+        E1["TikWM API - Utama"]
+        E2["Cobalt API - Cadangan opsional"]
         E3["MongoDB Atlas"]
         E4["TikTok CDN - Media Files"]
         E5["Telegram API - Alerts"]
@@ -232,8 +232,8 @@ flowchart LR
     end
 
     subgraph FETCH["Data Fetching"]
-        Z["Zell Provider"]
-        S["Sanka Provider"]
+        Z["TikWM Provider"]
+        S["Cobalt Provider"]
         PARSE["Parse and Normalize - title, creator, videos, audio, images"]
     end
 
@@ -282,7 +282,7 @@ flowchart LR
 
 | Pattern | Implementasi | File |
 |---------|-------------|------|
-| **Provider Pattern** | Fallback chain Zell → Sanka | `app/api/tiktok/route.ts` |
+| **Provider Pattern** | Fallback chain TikWM → Cobalt | `app/api/tiktok/route.ts` |
 | **Repository Pattern** | MongoDB ↔ File JSON fallback | `app/api/global-stats/route.ts` |
 | **Custom Hook Pattern** | State management terpisah per concern | `hooks/` |
 | **Compound Component** | VideoPreview + download buttons | `components/video-preview.tsx` |
@@ -412,8 +412,8 @@ sequenceDiagram
     participant U as User
     participant FE as Frontend
     participant API as API Server
-    participant Z as Zell Provider
-    participant S as Sanka Provider
+    participant Z as TikWM Provider
+    participant S as Cobalt Provider
     participant DB as MongoDB Atlas
     participant TG as Telegram
 
@@ -421,16 +421,16 @@ sequenceDiagram
     U->>FE: Click Download
     FE->>API: POST /api/tiktok
     API->>API: Validate URL regex
-    API->>Z: GET url=tiktok_url
+    API->>Z: POST url=tiktok_url
 
-    alt Zell Success
+    alt TikWM Success
         Z-->>API: video, music, images
         API-->>FE: type, video, music
-    else Zell Failed
+    else TikWM Failed
         Z-->>API: Error 5xx
-        API->>S: GET apikey and url
-        alt Sanka Success
-            S-->>API: play, music, images
+        API->>S: POST url (jika COBALT_API_URL diisi)
+        alt Cobalt Success
+            S-->>API: url or picker
             API-->>FE: type, video, music
         else All Providers Failed
             S-->>API: Error
@@ -579,8 +579,8 @@ _⚡ Quick Start_
 
 ### Prasyarat
 
-- **Node.js 18+**
-- **npm / pnpm / yarn**
+- **Node.js 22**
+- **pnpm 9**
 - Akun **MongoDB Atlas** (opsional, untuk global stats persisten)
 
 ### 1. Clone & Install
@@ -588,7 +588,7 @@ _⚡ Quick Start_
 ```bash
 git clone https://github.com/jundy779/FusionTik.git
 cd FusionTik
-npm install
+pnpm install
 ```
 
 ### 2. Setup Environment
@@ -617,7 +617,7 @@ ALERT_EMAIL_TO=owner@domain.com
 ### 3. Jalankan Development Server
 
 ```bash
-npm run dev
+pnpm run dev
 ```
 
 Buka [http://localhost:3000](http://localhost:3000) di browser.
@@ -625,11 +625,11 @@ Buka [http://localhost:3000](http://localhost:3000) di browser.
 ### 4. Build Production
 
 ```bash
-npm run build
-npm run start
+pnpm run build
+pnpm run start
 
 # Custom port
-PORT=8080 npm run start
+PORT=8080 pnpm run start
 ```
 
 <!-- Divider -->
@@ -644,9 +644,9 @@ _⚙️ Environment Variables_
 | `KV_REST_API_URL` | ❌ | Vercel KV / Upstash Redis REST URL (rate limit terpusat) |
 | `KV_REST_API_TOKEN` | ❌ | Token REST untuk rate limit |
 | `ALLOWED_ORIGIN_DOMAINS` | ❌ | Domain tambahan untuk origin check API (comma-separated) |
-| `ZELL_TIKTOK_API_URL` | ❌ | Override URL provider Zell |
-| `SANKA_TIKTOK_API_URL` | ❌ | Override URL provider Sanka |
-| `SANKA_TIKTOK_API_KEY` | ❌ | API key untuk provider Sanka |
+| `TIKWM_API_URL` | ❌ | Override URL provider TikWM |
+| `COBALT_API_URL` | ❌ | URL instance cobalt milik sendiri, dipakai saat TikWM gagal (isi sebelum build) |
+| `COBALT_API_KEY` | ❌ | API key instance cobalt, kalau diwajibkan |
 | `ALERT_WEBHOOK_URL` | ❌ | Webhook URL untuk notifikasi error |
 | `TELEGRAM_BOT_TOKEN` | ❌ | Token bot Telegram untuk alert |
 | `TELEGRAM_CHAT_ID` | ❌ | Chat ID penerima notifikasi Telegram |
@@ -694,18 +694,18 @@ _🌐 Deployment_
 ```bash
 git clone https://github.com/jundy779/FusionTik.git
 cd FusionTik
-npm install
+pnpm install
 cp env.example .env.local
 # Edit .env.local sesuai kebutuhan
-npm run build
-npm run start
+pnpm run build
+pnpm run start
 ```
 
 **Gunakan PM2 untuk production:**
 
 ```bash
 npm install -g pm2
-pm2 start "npm run start" --name fusiontik
+pm2 start "pnpm run start" --name fusiontik
 pm2 save && pm2 startup
 ```
 
@@ -786,7 +786,7 @@ Ketika **semua provider API gagal**, FusionTik otomatis mengirim alert:
 
 ```mermaid
 flowchart LR
-    A["Provider Zell - FAILED"] --> B["Provider Sanka - FAILED"]
+    A["Provider TikWM - FAILED"] --> B["Provider Cobalt - FAILED"]
     B --> C{"notifyProviderFailure"}
     C --> D["Telegram Bot - Instant Alert"]
     C --> E["Email SMTP - Nodemailer"]
@@ -806,7 +806,7 @@ flowchart LR
 ```
 ⚠️ FusionTik downloader error
 URL: https://www.tiktok.com/@user/video/123
-Error: Zell API returned 503: Service Unavailable
+Error: TikWM API returned 503: Service Unavailable
 Time: 2025-01-15T10:30:00.000Z
 ```
 
@@ -849,6 +849,15 @@ _🔒 Keamanan & Privasi_
 <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif">
 
 _📝 Changelog_
+
+### v2.6.0: Perbaikan Fondasi
+- ✅ Provider cadangan opsional lewat instance cobalt (`COBALT_API_URL`)
+- ✅ CSP mengizinkan media dari `tikwm.com`
+- ✅ ZIP foto memberi tahu kalau ada foto yang gagal diambil
+- ✅ Halaman feedback berfungsi lewat WhatsApp dan email
+- ✅ CI dan Docker memakai pnpm dan Node.js 22
+- ✅ Perbaikan structured data, H1, llms.txt, dan Privacy Policy
+- ✅ Hapus commit otomatis terjadwal
 
 ### v2.5.3 — API Security
 - ✅ Distributed rate limiting via Vercel KV / Upstash Redis

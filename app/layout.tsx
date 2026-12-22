@@ -54,10 +54,6 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: siteConfig.url,
-    languages: {
-      "en-US": siteConfig.url,
-      "id-ID": siteConfig.url,
-    },
   },
   category: "technology",
 }

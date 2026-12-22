@@ -68,15 +68,17 @@ export async function downloadWithProgress(
 }
 
 /**
- * Download multiple images as a single ZIP archive
+ * Download multiple images as a single ZIP archive.
+ * Returns how many images made it into the archive; throws when none did.
  */
 export async function downloadImagesAsZip(
   imageUrls: string[],
   zipFilename: string,
   onProgress?: (current: number, total: number) => void,
-): Promise<void> {
+): Promise<number> {
   const zip = new JSZip()
   const total = imageUrls.length
+  let added = 0
 
   for (let i = 0; i < total; i++) {
     const url = imageUrls[i]
@@ -86,6 +88,7 @@ export async function downloadImagesAsZip(
         const blob = await response.blob()
         const ext = blob.type.includes("png") ? "png" : "jpg"
         zip.file(`fusiontik_foto_${i + 1}.${ext}`, blob)
+        added++
       }
     } catch (err) {
       console.error(`Failed to include image ${i + 1} in zip:`, err)
@@ -96,8 +99,13 @@ export async function downloadImagesAsZip(
     }
   }
 
+  if (added === 0) {
+    throw new Error("Tidak ada foto yang berhasil diambil")
+  }
+
   const zipBlob = await zip.generateAsync({ type: "blob" })
   triggerDownload(zipBlob, zipFilename.endsWith(".zip") ? zipFilename : `${zipFilename}.zip`)
+  return added
 }
 
 /**

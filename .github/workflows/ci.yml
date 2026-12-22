@@ -8,61 +8,33 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
-  lint-and-typecheck:
-    name: Lint & Type Check
+  check:
+    name: Type Check & Build
     runs-on: ubuntu-latest
 
     steps:
-      # ── Checkout ──────────────────────────────────────────────────────────
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # ── Setup Node.js ─────────────────────────────────────────────────────
+      # Versi pnpm dibaca dari field "packageManager" di package.json
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: 'npm'
+          node-version: '22'
+          cache: 'pnpm'
 
-      # ── Install dependencies ──────────────────────────────────────────────
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
-      # ── Run Next.js lint (uses built-in ESLint via next lint) ─────────────
-      - name: Run lint
-        run: npm run lint
-        continue-on-error: true  # Warn but don't fail CI on lint errors
-
-      # ── TypeScript type check ─────────────────────────────────────────────
       - name: TypeScript type check
-        run: npx tsc --noEmit
-        continue-on-error: true  # Don't fail CI on TS errors (ignoreBuildErrors: true in next.config)
+        run: pnpm exec tsc --noEmit
 
-  build:
-    name: Build Check
-    runs-on: ubuntu-latest
-    needs: lint-and-typecheck
-
-    steps:
-      # ── Checkout ──────────────────────────────────────────────────────────
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # ── Setup Node.js ─────────────────────────────────────────────────────
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-          cache: 'npm'
-
-      # ── Install dependencies ──────────────────────────────────────────────
-      - name: Install dependencies
-        run: npm ci
-
-      # ── Build Next.js app ─────────────────────────────────────────────────
       - name: Build Next.js application
-        run: npm run build
-        env:
-          # Provide dummy values for build (no real secrets needed for build check)
-          MONGODB_URI: mongodb://placeholder:placeholder@localhost:27017/fusiontik
+        run: pnpm run build

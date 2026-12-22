@@ -11,7 +11,7 @@
     "type": "openapi",
     "url": "https://fusiontik.vercel.app/api/openapi.json"
   },
-  "logo_url": "https://fusiontik.vercel.app/placeholder-logo.svg",
-  "contact_email": "fusionifydigital@gmail.com",
+  "logo_url": "https://fusiontik.vercel.app/icon-512.png",
+  "contact_email": "hello@fusionify.id",
   "legal_info_url": "https://fusiontik.vercel.app/terms"
 }

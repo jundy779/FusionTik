@@ -1,10 +1,19 @@
+// TikWM kadang memberi link media dari domainnya sendiri, bukan dari CDN TikTok.
+const providerSources = ['https://tikwm.com', 'https://*.tikwm.com']
+
+if (process.env.COBALT_API_URL?.trim()) {
+  providerSources.push(new URL(process.env.COBALT_API_URL.trim()).origin)
+}
+
+const providers = providerSources.join(' ')
+
 export const contentSecurityPolicy = [
   "default-src 'self';",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com;",
   "style-src 'self' 'unsafe-inline';",
-  "img-src 'self' blob: data: https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokv.com https://*.tiktok.com https://p16-sign-sg.tiktokcdn.com https://*.akamaized.net https://*.alisg.com https://*.alicdn.com;",
-  "media-src 'self' blob: https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokv.com https://*.snapcdn.app https://*.akamaized.net;",
-  "connect-src 'self' https://*.tiksave.io https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokv.com https://*.snapcdn.app https://*.akamaized.net;",
+  `img-src 'self' blob: data: https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokv.com https://*.tiktok.com https://p16-sign-sg.tiktokcdn.com https://*.akamaized.net https://*.alisg.com https://*.alicdn.com ${providers};`,
+  `media-src 'self' blob: https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokv.com https://*.snapcdn.app https://*.akamaized.net ${providers};`,
+  `connect-src 'self' https://*.tiksave.io https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokv.com https://*.snapcdn.app https://*.akamaized.net ${providers};`,
   "font-src 'self' data:;",
   "frame-src 'self' https://www.tiktok.com;",
   "object-src 'none';",

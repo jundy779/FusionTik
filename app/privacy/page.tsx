@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
     <div className="min-h-screen bg-background">
       <main className="container mx-auto px-4 py-16 max-w-4xl">
         <h1 className="text-4xl font-bold mb-4">Privacy Policy</h1>
-        <p className="text-muted-foreground mb-8">Last updated: January 3, 2026</p>
+        <p className="text-muted-foreground mb-8">Last updated: December 22, 2026</p>
 
         <div className="space-y-8">
           <section>
@@ -40,7 +40,8 @@ export default function PrivacyPolicyPage() {
               <ul className="list-disc pl-6 space-y-1">
                 <li>Browser type and version</li>
                 <li>Device information</li>
-                <li>Anonymous usage statistics</li>
+                <li>IP address, used to limit excessive requests</li>
+                <li>A total download count that is not linked to you</li>
               </ul>
 
               <p><strong className="text-foreground">Local Storage (on your device only):</strong></p>
@@ -58,14 +59,21 @@ export default function PrivacyPolicyPage() {
               We do <strong className="text-foreground">NOT</strong> store any downloaded videos,
               images, or audio files on our servers. All downloads are processed in real-time
               and delivered directly to your device. Your download history is stored only in
-              your browser's local storage.
+              your browser's local storage. If a download fails, the submitted link and the error
+              message may be sent to our team so we can fix it.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold mb-3">4. Third-Party Services</h2>
             <ul className="list-disc pl-6 text-muted-foreground space-y-1">
-              <li>Vercel Analytics - Anonymous usage statistics</li>
+              <li>
+                TikWM - Receives the TikTok link you submit so it can return the media links. If it
+                is unavailable, a backup extraction service may receive the link instead.
+              </li>
+              <li>TikTok CDN and TikWM - Your browser downloads the media files directly from them</li>
+              <li>Vercel - Hosting</li>
+              <li>Upstash Redis - Short-lived rate limiting based on your IP address, when enabled</li>
               <li>MongoDB Atlas - Global download counter (no personal data)</li>
             </ul>
           </section>
@@ -75,14 +83,13 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc pl-6 text-muted-foreground space-y-1">
               <li>Clear your local download history at any time</li>
               <li>Reset your personal statistics</li>
-              <li>Opt-out of analytics tracking</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold mb-3">6. Contact</h2>
             <p className="text-muted-foreground">
-              Questions? Contact us via our GitHub repository.
+              Questions? Email us at hello@fusionify.id.
             </p>
           </section>
         </div>

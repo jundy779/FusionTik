@@ -303,12 +303,14 @@ export default function TikTokDownloader() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
             >
-              <h2 className="text-4xl md:text-5xl font-extrabold mb-4 text-blue-600 dark:text-blue-400">
-                FusionTik
-              </h2>
-              <h3 className="text-xl md:text-2xl font-semibold text-foreground/90 mb-3">
-                TikTok Downloader Tanpa Watermark (Video, Foto, MP3)
-              </h3>
+              <h1 className="mb-3">
+                <span className="block text-4xl md:text-5xl font-extrabold mb-4 text-blue-600 dark:text-blue-400">
+                  FusionTik
+                </span>{" "}
+                <span className="block text-xl md:text-2xl font-semibold text-foreground/90">
+                  TikTok Downloader Tanpa Watermark (Video, Foto, MP3)
+                </span>
+              </h1>
               <p className="text-muted-foreground max-w-2xl mx-auto mb-6 text-base">
                 Download video TikTok tanpa watermark, simpan Photo Mode jadi gambar, dan ekstrak
                 audio MP3 secara gratis dengan kualitas tinggi langsung dari browser kamu.
@@ -542,56 +544,6 @@ export default function TikTokDownloader() {
                       </span>
                     </li>
                   </ul>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* GEO Comparison Table for AI Search & Citations */}
-            <div className="mt-8">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-xl">Mengapa Memilih FusionTik Downloader?</CardTitle>
-                  <CardDescription>
-                    Perbandingan keunggulan FusionTik dengan downloader TikTok biasa lainnya
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="overflow-x-auto">
-                  <table className="w-full text-sm text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-border bg-muted/50">
-                        <th className="p-3 font-semibold">Fitur / Layanan</th>
-                        <th className="p-3 font-semibold text-blue-500">FusionTik Downloader</th>
-                        <th className="p-3 font-semibold text-muted-foreground">Downloader Lain</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border/50">
-                      <tr>
-                        <td className="p-3 font-medium">Video Tanpa Watermark (HD MP4)</td>
-                        <td className="p-3 text-green-500 font-medium">100% Gratis & Bersih</td>
-                        <td className="p-3 text-muted-foreground">Sering ada logo/iklan</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 font-medium">Download TikTok Photo Mode (Slide Foto)</td>
-                        <td className="p-3 text-green-500 font-medium">Mendukung semua slide JPG/PNG</td>
-                        <td className="p-3 text-muted-foreground">Banyak yang tidak mendukung</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 font-medium">Ekstraksi Musik Audio (MP3)</td>
-                        <td className="p-3 text-green-500 font-medium">Kualitas audio original tertinggi</td>
-                        <td className="p-3 text-muted-foreground">Terbatas / Kompresi rendah</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 font-medium">Privasi & Keamanan Data</td>
-                        <td className="p-3 text-green-500 font-medium">0% Simpan File di Server</td>
-                        <td className="p-3 text-muted-foreground">Simpan riwayat di server</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 font-medium">Kecepatan & Tanpa Login</td>
-                        <td className="p-3 text-green-500 font-medium">Instan, Tanpa Akun / Pendaftaran</td>
-                        <td className="p-3 text-muted-foreground">Perlu login / captcha rumit</td>
-                      </tr>
-                    </tbody>
-                  </table>
                 </CardContent>
               </Card>
             </div>

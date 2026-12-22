@@ -54,9 +54,9 @@ export function buildOrganizationSchema() {
     "@type": "Organization",
     name: siteConfig.name,
     url: siteConfig.url,
-    logo: `${siteConfig.url}/placeholder-logo.svg`,
+    logo: `${siteConfig.url}/icon-512.png`,
     description: siteConfig.description,
-    sameAs: ["https://www.wikidata.org/wiki/Q48008408"],
+    sameAs: ["https://github.com/jundy779/FusionTik"],
   }
 }
 

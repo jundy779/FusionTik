@@ -344,13 +344,28 @@ export function VideoPreview({ result }: VideoPreviewProps) {
     setZipProgress({ current: 0, total: result.imageUrls.length })
 
     const zipFilename = generateFilename("zip", result.creator)
-    await downloadImagesAsZip(result.imageUrls, zipFilename, (current, total) => {
-      setZipProgress({ current, total })
-    })
-
-    setDownloading(null)
-    setZipProgress(null)
-    toast({ title: "ZIP Ready", description: `${result.imageUrls.length} foto telah di-download ke file .ZIP!` })
+    const total = result.imageUrls.length
+    try {
+      const added = await downloadImagesAsZip(result.imageUrls, zipFilename, (current, count) => {
+        setZipProgress({ current, total: count })
+      })
+      toast({
+        title: "ZIP siap",
+        description:
+          added === total
+            ? `${total} foto sudah masuk ke file ZIP.`
+            : `${added} dari ${total} foto masuk ke file ZIP. Sisanya bisa diunduh satu per satu.`,
+      })
+    } catch {
+      toast({
+        variant: "destructive",
+        title: "ZIP gagal dibuat",
+        description: "Fotonya tidak bisa diambil. Coba tombol unduh satu per satu.",
+      })
+    } finally {
+      setDownloading(null)
+      setZipProgress(null)
+    }
   }
 
   const handleDownloadAllImages = async () => {

@@ -183,6 +183,61 @@ async function fetchFromTikWM(url: string): Promise<TikTokData> {
   throw lastError ?? new Error("Gagal mengambil data dari TikTok API")
 }
 
+// ============== Provider: Cobalt (cadangan, opsional) ==============
+
+interface CobaltResponse {
+  status: string
+  url?: string
+  audio?: string
+  picker?: { type?: string; url?: string; thumb?: string }[]
+  error?: { code?: string }
+}
+
+/**
+ * Dipakai hanya kalau COBALT_API_URL diisi (instance cobalt milik sendiri).
+ * Dokumentasi: https://github.com/imputnet/cobalt/blob/main/docs/api.md
+ */
+async function fetchFromCobalt(url: string, apiUrl: string): Promise<TikTokData> {
+  const apiKey = process.env.COBALT_API_KEY?.trim()
+  const res = await fetch(apiUrl, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...(apiKey ? { Authorization: `Api-Key ${apiKey}` } : {}),
+    },
+    body: JSON.stringify({ url, localProcessing: "disabled" }),
+    signal: AbortSignal.timeout(20000),
+  })
+
+  const json = (await res.json().catch(() => null)) as CobaltResponse | null
+  if (!json) throw new Error(`Cobalt API returned ${res.status}`)
+  if (!res.ok || json.status === "error") {
+    throw new Error(`Cobalt API error: ${json.error?.code ?? res.status}`)
+  }
+
+  const base = { title: "", creator: "", thumbnail: "", duration: "" }
+
+  if ((json.status === "tunnel" || json.status === "redirect") && json.url) {
+    return { ...base, videos: [json.url], audio: "", slide: [] }
+  }
+
+  if (json.status === "picker" && Array.isArray(json.picker)) {
+    const items = json.picker
+    const urlsOf = (type: string) =>
+      items.flatMap((item) => (item.type === type && item.url ? [item.url] : []))
+    return {
+      ...base,
+      thumbnail: items[0]?.thumb ?? "",
+      videos: urlsOf("video"),
+      audio: json.audio ?? "",
+      slide: urlsOf("photo"),
+    }
+  }
+
+  throw new Error(`Cobalt API returned unsupported status: ${json.status}`)
+}
+
 // ============== Alert / Notification ==============
 
 async function notifyProviderFailure(url: string, error: string): Promise<void> {
@@ -275,7 +330,19 @@ async function fetchTikTok(url: string): Promise<TikTokData> {
     throw new Error("Invalid URL")
   }
 
-  return await fetchFromTikWM(url)
+  try {
+    return await fetchFromTikWM(url)
+  } catch (primaryError) {
+    const cobaltUrl = process.env.COBALT_API_URL?.trim()
+    if (!cobaltUrl) throw primaryError
+
+    try {
+      return await fetchFromCobalt(url, cobaltUrl)
+    } catch (fallbackError) {
+      const describe = (err: unknown) => (err instanceof Error ? err.message : String(err))
+      throw new Error(`${describe(primaryError)} | ${describe(fallbackError)}`)
+    }
+  }
 }
 
 // ============== Route Handler ==============
