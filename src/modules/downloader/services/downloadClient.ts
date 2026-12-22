@@ -13,8 +13,14 @@ export interface DownloadProgress {
 
 export type ProgressCallback = (progress: DownloadProgress) => void
 
+/** TikTok kadang membalas unduhan yang dibatasi dengan file mini yang bukan media. */
+const MIN_MEDIA_BYTES = 1024
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 /**
- * Download a file with progress tracking and custom filename
+ * Download a file with progress tracking and custom filename.
+ * Tries twice, then opens the link in a new tab (e.g. when CORS blocks fetch).
  */
 export async function downloadWithProgress(
   url: string,
@@ -22,49 +28,75 @@ export async function downloadWithProgress(
   onProgress?: ProgressCallback,
 ): Promise<void> {
   try {
-    const response = await fetch(url)
+    await fetchAndSave(url, filename, onProgress)
+    return
+  } catch (error) {
+    console.warn("Download failed, retrying:", error)
+  }
 
-    if (!response.ok) {
-      throw new Error(`Download failed: ${response.status} ${response.statusText}`)
-    }
+  await wait(1500)
 
-    const contentLength = response.headers.get("content-length")
-    const total = contentLength ? parseInt(contentLength, 10) : 0
-
-    if (!response.body) {
-      const blob = await response.blob()
-      triggerDownload(blob, filename)
-      return
-    }
-
-    const reader = response.body.getReader()
-    const chunks: Uint8Array[] = []
-    let loaded = 0
-
-    while (true) {
-      const { done, value } = await reader.read()
-
-      if (done) break
-
-      chunks.push(value)
-      loaded += value.length
-
-      if (onProgress && total > 0) {
-        onProgress({
-          loaded,
-          total,
-          percent: Math.round((loaded / total) * 100),
-        })
-      }
-    }
-
-    const blob = new Blob(chunks as BlobPart[])
-    triggerDownload(blob, filename)
+  try {
+    await fetchAndSave(url, filename, onProgress)
   } catch (error) {
     console.error("Download error:", error)
-    // Fallback to window.open if fetch fails (e.g., CORS issues)
+    if (error instanceof InvalidMediaError) throw error
     window.open(url, "_blank")
   }
+}
+
+/** File yang diterima terlalu kecil untuk sebuah video, foto, atau audio. */
+export class InvalidMediaError extends Error {
+  constructor() {
+    super("TikTok sedang membatasi unduhan ini. Coba lagi beberapa menit lagi.")
+    this.name = "InvalidMediaError"
+  }
+}
+
+async function fetchAndSave(
+  url: string,
+  filename: string,
+  onProgress?: ProgressCallback,
+): Promise<void> {
+  const response = await fetch(url)
+
+  if (!response.ok) {
+    throw new Error(`Download failed: ${response.status} ${response.statusText}`)
+  }
+
+  const total = parseInt(response.headers.get("content-length") ?? "", 10) || 0
+
+  if (!response.body) {
+    const blob = await response.blob()
+    if (blob.size < MIN_MEDIA_BYTES) throw new InvalidMediaError()
+    triggerDownload(blob, filename)
+    return
+  }
+
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let loaded = 0
+
+  while (true) {
+    const { done, value } = await reader.read()
+
+    if (done) break
+
+    chunks.push(value)
+    loaded += value.length
+
+    if (onProgress && total > 0) {
+      onProgress({
+        loaded,
+        total,
+        percent: Math.round((loaded / total) * 100),
+      })
+    }
+  }
+
+  if (loaded < MIN_MEDIA_BYTES) throw new InvalidMediaError()
+
+  triggerDownload(new Blob(chunks as BlobPart[]), filename)
 }
 
 /**
@@ -86,6 +118,7 @@ export async function downloadImagesAsZip(
       const response = await fetch(url)
       if (response.ok) {
         const blob = await response.blob()
+        if (blob.size < MIN_MEDIA_BYTES) throw new InvalidMediaError()
         const ext = blob.type.includes("png") ? "png" : "jpg"
         zip.file(`fusiontik_foto_${i + 1}.${ext}`, blob)
         added++

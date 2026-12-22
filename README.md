@@ -850,6 +850,13 @@ _🔒 Keamanan & Privasi_
 
 _📝 Changelog_
 
+### v2.6.4: Server Cadangan
+- ✅ Konfigurasi dan panduan server cobalt di `deploy/cobalt`
+- ✅ Jalur cadangan ikut menyediakan MP3 dan nama kreator
+- ✅ Grafik Top Creators tampil
+- ✅ Notifikasi di layar muncul (sebelumnya komponennya belum terpasang)
+- ✅ Unduhan yang rusak dicoba ulang dan tidak tersimpan sebagai file
+
 ### v2.6.3: Perawatan Paket
 - ✅ Tanggal hasil dan riwayat tampil dalam format Indonesia
 - ✅ Nodemailer 10 dan pembaruan paket turunan yang punya celah keamanan

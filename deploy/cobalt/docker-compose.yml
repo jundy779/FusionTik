@@ -1,0 +1,20 @@
+# Provider cadangan FusionTik. Panduan ada di README.md di folder ini.
+services:
+  cobalt:
+    image: ghcr.io/imputnet/cobalt:11
+    container_name: fusiontik-cobalt
+    init: true
+    read_only: true
+    restart: unless-stopped
+    ports:
+      # Hanya bisa diakses dari server ini. Publik masuk lewat reverse proxy (HTTPS).
+      - 127.0.0.1:9000:9000
+    environment:
+      API_URL: "https://${COBALT_DOMAIN:?isi COBALT_DOMAIN di file .env}/"
+      API_KEY_URL: "file:///keys.json"
+      # Tolak semua permintaan yang tidak membawa API key.
+      API_AUTH_REQUIRED: 1
+      # Link unduhan berlaku 1 jam (bawaan cobalt hanya 90 detik).
+      TUNNEL_LIFESPAN: 3600
+    volumes:
+      - ./keys.json:/keys.json:ro

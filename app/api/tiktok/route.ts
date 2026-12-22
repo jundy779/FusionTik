@@ -49,6 +49,9 @@ interface TikTokData {
   audio: string
   slide: string[]
   duration: string
+  /** Link khusus pemutar, diisi kalau link unduh tidak boleh dipakai bersamaan. */
+  previewVideo?: string
+  previewAudio?: string
 }
 
 interface AlertPayload {
@@ -188,6 +191,7 @@ async function fetchFromTikWM(url: string): Promise<TikTokData> {
 interface CobaltResponse {
   status: string
   url?: string
+  filename?: string
   audio?: string
   picker?: { type?: string; url?: string; thumb?: string }[]
   error?: { code?: string }
@@ -196,8 +200,12 @@ interface CobaltResponse {
 /**
  * Dipakai hanya kalau COBALT_API_URL diisi (instance cobalt milik sendiri).
  * Dokumentasi: https://github.com/imputnet/cobalt/blob/main/docs/api.md
+ * Cara memasang: deploy/cobalt/README.md
  */
-async function fetchFromCobalt(url: string, apiUrl: string): Promise<TikTokData> {
+async function requestCobalt(
+  apiUrl: string,
+  body: Record<string, unknown>,
+): Promise<CobaltResponse> {
   const apiKey = process.env.COBALT_API_KEY?.trim()
   const res = await fetch(apiUrl, {
     method: "POST",
@@ -206,7 +214,7 @@ async function fetchFromCobalt(url: string, apiUrl: string): Promise<TikTokData>
       "Content-Type": "application/json",
       ...(apiKey ? { Authorization: `Api-Key ${apiKey}` } : {}),
     },
-    body: JSON.stringify({ url, localProcessing: "disabled" }),
+    body: JSON.stringify({ ...body, localProcessing: "disabled" }),
     signal: AbortSignal.timeout(20000),
   })
 
@@ -215,11 +223,38 @@ async function fetchFromCobalt(url: string, apiUrl: string): Promise<TikTokData>
   if (!res.ok || json.status === "error") {
     throw new Error(`Cobalt API error: ${json.error?.code ?? res.status}`)
   }
+  return json
+}
 
+async function fetchFromCobalt(url: string, apiUrl: string): Promise<TikTokData> {
+  const json = await requestCobalt(apiUrl, { url })
   const base = { title: "", creator: "", thumbnail: "", duration: "" }
 
   if ((json.status === "tunnel" || json.status === "redirect") && json.url) {
-    return { ...base, videos: [json.url], audio: "", slide: [] }
+    // Nama file cobalt: tiktok_<username>_<id>.mp4
+    const creator = json.filename?.match(/^tiktok_(.+)_\d+\.\w+$/)?.[1] ?? ""
+
+    // Satu link cobalt tidak boleh dipakai bersamaan: saat pemutar pratinjau memutus
+    // koneksi, unduhan lewat link yang sama ikut terpotong. Karena itu pratinjau punya
+    // link sendiri. Semuanya pelengkap: kalau gagal, videonya tetap bisa diunduh.
+    const extra = (body: Record<string, unknown>) =>
+      requestCobalt(apiUrl, { url, ...body }).then((r) => r.url, () => undefined)
+    const audioMode = { downloadMode: "audio", tiktokFullAudio: true }
+    const [previewVideo, audio, previewAudio] = await Promise.all([
+      extra({}),
+      extra(audioMode),
+      extra(audioMode),
+    ])
+
+    return {
+      ...base,
+      creator,
+      videos: [json.url],
+      audio: audio ?? "",
+      slide: [],
+      previewVideo,
+      previewAudio,
+    }
   }
 
   if (json.status === "picker" && Array.isArray(json.picker)) {
@@ -413,6 +448,8 @@ export async function POST(req: Request) {
   }
 
   if (audioUrl) response.music = audioUrl
+  if (result.previewVideo) response.previewVideo = result.previewVideo
+  if (result.previewAudio) response.previewAudio = result.previewAudio
   if (duration) response.duration = duration
   appendPostMeta(response, result)
 

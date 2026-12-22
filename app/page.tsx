@@ -54,6 +54,8 @@ interface TikTokApiResponse {
   favorites?: number
   duration?: string
   thumbnail?: string
+  previewVideo?: string
+  previewAudio?: string
   error?: string
 }
 
@@ -81,6 +83,8 @@ interface TikTokResult {
   favorites?: number
   duration?: string
   thumbnail?: string
+  previewVideoUrl?: string
+  previewAudioUrl?: string
 }
 
 // ============== API helper ==============
@@ -208,6 +212,8 @@ export default function TikTokDownloader() {
         favorites: data.favorites,
         duration: data.duration,
         thumbnail: data.thumbnail,
+        previewVideoUrl: data.previewVideo,
+        previewAudioUrl: data.previewAudio,
       }
 
       setCurrentResult(newResult)
@@ -262,18 +268,26 @@ export default function TikTokDownloader() {
 
   // ---- History download helpers ----
 
+  const handleHistoryDownloadError = (err: unknown) => {
+    toast({
+      variant: "destructive",
+      title: "Unduhan gagal",
+      description: err instanceof Error ? err.message : "Coba lagi beberapa saat lagi.",
+    })
+  }
+
   const handleHistoryDownloadVideo = (item: DownloadHistoryItem) => {
     if (item.type === "image") {
       item.imageUrls?.forEach((imgUrl, index) => {
         const filename = generateFilename("image", item.creator, index)
         downloadWithProgress(imgUrl, filename).catch((err) =>
-          console.error("Failed to download image:", err),
+          handleHistoryDownloadError(err),
         )
       })
     } else if (item.videoUrl) {
       const filename = generateFilename("video", item.creator)
       downloadWithProgress(item.videoUrl, filename).catch((err) =>
-        console.error("Failed to download video:", err),
+        handleHistoryDownloadError(err),
       )
     }
   }
@@ -282,7 +296,7 @@ export default function TikTokDownloader() {
     if (!item.audioUrl) return
     const filename = generateFilename("audio", item.creator)
     downloadWithProgress(item.audioUrl, filename).catch((err) =>
-      console.error("Failed to download audio:", err),
+      handleHistoryDownloadError(err),
     )
   }
 

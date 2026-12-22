@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts"
 import { Eye, Heart, MessageCircle, Share2, Sparkles } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -114,11 +114,12 @@ export function InsightsCard({ insights }: InsightsCardProps) {
                 <BarChart data={topCreators} layout="vertical" margin={{ left: 8 }}>
                   <CartesianGrid horizontal={false} />
                   <XAxis type="number" hide />
+                  <YAxis type="category" dataKey="label" hide />
                   <ChartTooltip
                     content={<ChartTooltipContent hideLabel />}
                     cursor={{ fill: "hsl(var(--muted))" }}
                   />
-                  <Bar dataKey="count" fill="var(--color-count)" radius={4} />
+                  <Bar dataKey="count" fill="var(--color-count)" radius={4} maxBarSize={32} />
                 </BarChart>
               </ChartContainer>
             ) : (

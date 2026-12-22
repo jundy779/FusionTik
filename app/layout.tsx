@@ -2,6 +2,7 @@ import type React from "react"
 import type { Metadata } from "next"
 import "@/app/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/toaster"
 import { StructuredData } from "@/components/structured-data"
 import { siteConfig } from "@/lib/site-config"
 import { buildGlobalStructuredData } from "@/lib/structured-data"
@@ -74,6 +75,7 @@ export default function RootLayout({
       <body className="min-h-screen" suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           {children}
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

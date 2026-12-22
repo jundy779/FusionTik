@@ -33,4 +33,8 @@ next-env.d.ts
 
 # OS files
 .DS_Store
-Thumbs.db
+Thumbs.db
+
+# server cadangan
+deploy/cobalt/keys.json
+deploy/cobalt/.env

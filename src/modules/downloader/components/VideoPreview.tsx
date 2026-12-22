@@ -161,6 +161,8 @@ interface VideoPreviewProps {
     shares?: number
     favorites?: number
     imageUrls?: string[]
+    previewVideoUrl?: string
+    previewAudioUrl?: string
   }
   onDownloadVideo: () => void
   onDownloadAudio: () => void
@@ -220,7 +222,7 @@ export function VideoPreview({ result }: VideoPreviewProps) {
   }, [emblaApi, onSelect])
 
   const isVideo = result.type === "video"
-  const mediaUrl = isVideo ? result.videoUrl : result.imageUrls?.[0]
+  const mediaUrl = isVideo ? (result.previewVideoUrl ?? result.videoUrl) : result.imageUrls?.[0]
   const imageCount = result.imageUrls?.length ?? 0
   const creatorLabel =
     result.creatorName ||
@@ -321,6 +323,14 @@ export function VideoPreview({ result }: VideoPreviewProps) {
 
   // ---- Download Handlers ----
 
+  const showDownloadError = (error: unknown) => {
+    toast({
+      variant: "destructive",
+      title: "Unduhan gagal",
+      description: error instanceof Error ? error.message : "Coba lagi beberapa saat lagi.",
+    })
+  }
+
   const handleDownload = async (
     url: string,
     type: "video" | "audio" | "image",
@@ -331,12 +341,16 @@ export function VideoPreview({ result }: VideoPreviewProps) {
     setDownloadProgress(null)
 
     const filename = generateFilename(type, result.creator, index)
-    await downloadWithProgress(url, filename, (progress) => {
-      setDownloadProgress(progress)
-    })
-
-    setDownloading(null)
-    setDownloadProgress(null)
+    try {
+      await downloadWithProgress(url, filename, (progress) => {
+        setDownloadProgress(progress)
+      })
+    } catch (error) {
+      showDownloadError(error)
+    } finally {
+      setDownloading(null)
+      setDownloadProgress(null)
+    }
   }
 
   const handleDownloadAllImagesZip = async () => {
@@ -374,13 +388,17 @@ export function VideoPreview({ result }: VideoPreviewProps) {
     setDownloading("image")
     setDownloadProgress(null)
 
-    for (let i = 0; i < result.imageUrls.length; i++) {
-      const filename = generateFilename("image", result.creator, i)
-      await downloadWithProgress(result.imageUrls[i], filename)
+    try {
+      for (let i = 0; i < result.imageUrls.length; i++) {
+        const filename = generateFilename("image", result.creator, i)
+        await downloadWithProgress(result.imageUrls[i], filename)
+      }
+    } catch (error) {
+      showDownloadError(error)
+    } finally {
+      setDownloading(null)
+      setDownloadProgress(null)
     }
-
-    setDownloading(null)
-    setDownloadProgress(null)
   }
 
   // ---- Button Renderer ----
@@ -715,7 +733,7 @@ export function VideoPreview({ result }: VideoPreviewProps) {
 
               <audio
                 ref={audioRef}
-                src={result.audioUrl}
+                src={result.previewAudioUrl ?? result.audioUrl}
                 controls
                 className="w-full h-10 rounded-md"
                 onPlay={() => setIsAudioPlaying(true)}
