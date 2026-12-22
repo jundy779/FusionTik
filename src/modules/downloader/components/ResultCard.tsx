@@ -4,6 +4,7 @@ import { motion } from "framer-motion"
 import { Download, FileAudio, FileVideo, ImageIcon, Trash2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { formatDateTime } from "@/lib/utils"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -64,7 +65,7 @@ export function ResultCard({
                   </>
                 )}
               </Badge>
-              <span className="text-xs text-muted-foreground">{result.date}</span>
+              <span className="text-xs text-muted-foreground">{formatDateTime(result.date)}</span>
             </div>
 
             <h3 className="font-medium line-clamp-1 mt-1">

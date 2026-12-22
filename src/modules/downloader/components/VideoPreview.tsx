@@ -29,6 +29,7 @@ import {
   Send,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { formatDateTime } from "@/lib/utils"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
@@ -458,7 +459,7 @@ export function VideoPreview({ result }: VideoPreviewProps) {
                   </>
                 )}
               </Badge>
-              <span className="text-sm text-muted-foreground">{result.date}</span>
+              <span className="text-sm text-muted-foreground">{formatDateTime(result.date)}</span>
             </div>
           </div>
         </CardHeader>

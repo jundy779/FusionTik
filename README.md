@@ -850,6 +850,11 @@ _🔒 Keamanan & Privasi_
 
 _📝 Changelog_
 
+### v2.6.3: Perawatan Paket
+- ✅ Tanggal hasil dan riwayat tampil dalam format Indonesia
+- ✅ Nodemailer 10 dan pembaruan paket turunan yang punya celah keamanan
+- ✅ Hapus paket yang tidak dipakai (`zod`, `@hookform/resolvers`)
+
 ### v2.6.2: Driver MongoDB
 - ✅ Driver MongoDB 7.10.1 (menutup celah keamanan kritis)
 

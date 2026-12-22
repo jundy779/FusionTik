@@ -1,6 +1,6 @@
 {
   "name": "fusiontik",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "private": true,
   "packageManager": "pnpm@9.15.9",
   "license": "Apache-2.0",
@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@emotion/is-prop-valid": "latest",
-    "@hookform/resolvers": "^3.9.1",
     "@radix-ui/react-accordion": "1.2.2",
     "@radix-ui/react-alert-dialog": "1.1.4",
     "@radix-ui/react-aspect-ratio": "1.1.1",
@@ -60,7 +59,7 @@
     "mongodb": "^7.10.1",
     "next": "15.5.31",
     "next-themes": "latest",
-    "nodemailer": "^6.9.16",
+    "nodemailer": "^10.6.10",
     "react": "^19",
     "react-day-picker": "9.8.0",
     "react-dom": "^19",
@@ -70,16 +69,30 @@
     "sonner": "^1.7.1",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
-    "vaul": "1.1.2",
-    "zod": "^3.24.1"
+    "vaul": "1.1.2"
   },
   "devDependencies": {
     "@types/node": "^22",
-    "@types/nodemailer": "^7.0.5",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "postcss": "^8.5",
     "tailwindcss": "^3.4.17",
     "typescript": "^5"
+  },
+  "pnpm": {
+    "overrides": {
+      "picomatch@2": "^2.3.2",
+      "picomatch@4": "^4.0.4",
+      "lodash@4": "^4.18.0",
+      "postcss@8": "^8.5.23",
+      "postcss-selector-parser@6": "^6.1.5",
+      "nanoid@3": "^3.3.18",
+      "source-map-js@1": "^1.2.2",
+      "browserslist@4": "^4.28.7",
+      "baseline-browser-mapping@2": "^2.11.0",
+      "sharp": "^0.35.5",
+      "semver@7": "^7.8.6"
+    }
   }
 }
